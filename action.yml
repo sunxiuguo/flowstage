@@ -1,0 +1,48 @@
+name: 'FlowStage n8n Semantic Diff & Security Gate'
+description: 'Semantic visual diff summary, position-noise stripping, and 10-rule production security gate for self-hosted n8n workflows on Pull Requests.'
+author: 'FlowStage'
+branding:
+  icon: 'git-pull-request'
+  color: 'green'
+
+inputs:
+  base-ref:
+    description: 'Git base ref to compare against (defaults to pull_request.base.sha, origin/$GITHUB_BASE_REF, or HEAD~1)'
+    required: false
+    default: ''
+  head-ref:
+    description: 'Git head ref to inspect (defaults to HEAD; pass WORKING_TREE to inspect uncommitted local files)'
+    required: false
+    default: 'HEAD'
+  workflow-dir:
+    description: 'Optional directory path prefix containing exported n8n workflow JSON files'
+    required: false
+    default: ''
+  fail-on-severity:
+    description: 'Fail the workflow check when findings meet or exceed severity: critical | high | medium | low | none'
+    required: false
+    default: 'critical'
+  comment-pr:
+    description: 'Automatically post or update a sticky PR comment with the semantic diff report'
+    required: false
+    default: 'true'
+  github-token:
+    description: 'GitHub token with pull-requests:write permission for posting PR comments'
+    required: false
+    default: '${{ github.token }}'
+
+outputs:
+  workflows_checked:
+    description: 'Number of changed n8n workflow JSON files analyzed'
+  critical_count:
+    description: 'Total Critical security findings across changed workflows'
+  high_count:
+    description: 'Total High security findings across changed workflows'
+  total_findings:
+    description: 'Total findings across changed workflows'
+  blocked:
+    description: 'Whether the security gate blocked the check ("true" or "false")'
+
+runs:
+  using: 'node20'
+  main: 'cli/github-action.mjs'

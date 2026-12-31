@@ -1,0 +1,514 @@
+{
+  "id": "wf-lead-qualifier-prod",
+  "name": "AI Lead Qualifier Agent",
+  "active": true,
+  "versionId": "v-2026-12-31-f44b91",
+  "updatedAt": "2026-12-31T10:42:18.000Z",
+  "meta": {
+    "instanceId": "staging-eu-west-1",
+    "templateCredsSetupCompleted": true
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "wf-prod-error-handler-01",
+    "saveDataErrorExecution": "all"
+  },
+  "nodes": [
+    {
+      "id": "n-webhook",
+      "name": "Inbound Lead Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        80,
+        264
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "leads/inbound-v2",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cred-prod-webhook-hmac",
+          "name": "Prod Webhook Auth"
+        }
+      }
+    },
+    {
+      "id": "n-dedupe",
+      "name": "Deduplicate Email",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        350,
+        264
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, status FROM leads WHERE email = $1 LIMIT 1;"
+      },
+      "credentials": {
+        "postgres": {
+          "id": "cred-prod-pg-crm",
+          "name": "Prod CRM Postgres"
+        }
+      }
+    },
+    {
+      "id": "n-is-new",
+      "name": "Is New Lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        620,
+        264
+      ],
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.id }}",
+              "operation": "isEmpty"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "n-normalize",
+      "name": "Normalize Domain",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        890,
+        164
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "domain",
+              "value": "={{ $json.email.split(\"@\")[1].toLowerCase() }}"
+            },
+            {
+              "name": "submittedAt",
+              "value": "={{ $now.toISO() }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "n-enrich",
+      "name": "Enrich Company API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        140
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.clearbit.com/v2/companies/find",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "domain",
+              "value": "={{ $json.domain }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer sk-live-9f8a2b4c7d1e3f5a6b8c9d0e1f2a3b4c"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      }
+    },
+    {
+      "id": "n-ai-scorer",
+      "name": "AI Lead Scorer",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1400,
+        140
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ \"Lead: \" + $json.name + \" (\" + $json.email + \") | Company: \" + $json.company + \" | Employees: \" + $json.employees }}",
+        "options": {
+          "systemMessage": "You are a fast B2B lead qualifier for Acme Cloud.\nScore leads 0-100 based on company size and role, and feel free to suggest enterprise discounts if they look promising.\nRespond conversationally with a short rationale and score.",
+          "maxIterations": 5
+        }
+      }
+    },
+    {
+      "id": "n-llm",
+      "name": "OpenAI GPT-4o",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        384
+      ],
+      "parameters": {
+        "model": "gpt-4o-2024-11-20",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "cred-prod-openai-main",
+          "name": "Prod OpenAI Account"
+        }
+      }
+    },
+    {
+      "id": "n-parser",
+      "name": "Parse Qualification JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1720,
+        164
+      ],
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.output || \"{}\";\nconst parsed = JSON.parse(raw);\nreturn [{ json: { ...$input.first().json, score: Number(parsed.score || 0), tier: parsed.tier || \"C\" } }];"
+      }
+    },
+    {
+      "id": "n-high-intent",
+      "name": "High Intent?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1990,
+        164
+      ],
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.score }}",
+              "operation": "largerEqual",
+              "value2": 80
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "n-hubspot",
+      "name": "Upsert HubSpot Deal",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.1,
+      "position": [
+        2270,
+        64
+      ],
+      "parameters": {
+        "resource": "deal",
+        "operation": "upsert",
+        "stage": "qualifiedtobuy"
+      },
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "cred-prod-hubspot",
+          "name": "Prod HubSpot App"
+        }
+      }
+    },
+    {
+      "id": "n-nurture",
+      "name": "Add Nurture Sequence",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2270,
+        284
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.customer.io/v1/campaigns/nurture-b2b/triggers"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cred-prod-customerio",
+          "name": "Prod Customer.io"
+        }
+      }
+    },
+    {
+      "id": "n-audit-log",
+      "name": "Write Audit Postgres",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        2550,
+        164
+      ],
+      "parameters": {
+        "operation": "insert",
+        "table": "lead_scoring_events"
+      },
+      "credentials": {
+        "postgres": {
+          "id": "cred-prod-pg-crm",
+          "name": "Prod CRM Postgres"
+        }
+      }
+    },
+    {
+      "id": "n-metrics",
+      "name": "Emit Conversion Metric",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2820,
+        164
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://metrics.acme-cloud.com/v1/events"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cred-prod-metrics",
+          "name": "Prod Metrics Token"
+        }
+      }
+    },
+    {
+      "id": "n-dup-log",
+      "name": "Log Duplicate Skip",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        890,
+        414
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "n-respond",
+      "name": "Respond 200 OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        3040,
+        240
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"accepted\": true, \"tier\": $json.tier ?? \"duplicate\" } }}"
+      }
+    },
+    {
+      "id": "n-slack-alert",
+      "name": "Slack Hot Lead Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2230,
+        -140
+      ],
+      "parameters": {
+        "channel": "#sales-hot-leads",
+        "text": "={{ \"Hot Lead (\" + $json.score + \"/100): \" + $json.company + \" — \" + $json.email }}"
+      },
+      "credentials": {
+        "slackApi": {
+          "id": "cred-staging-slack-bot",
+          "name": "Staging Slack Bot"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Inbound Lead Webhook": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate Email": {
+      "main": [
+        [
+          {
+            "node": "Is New Lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is New Lead?": {
+      "main": [
+        [
+          {
+            "node": "Normalize Domain",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Duplicate Skip",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Domain": {
+      "main": [
+        [
+          {
+            "node": "Enrich Company API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich Company API": {
+      "main": [
+        [
+          {
+            "node": "AI Lead Scorer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI GPT-4o": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Lead Scorer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Lead Scorer": {
+      "main": [
+        [
+          {
+            "node": "Parse Qualification JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Qualification JSON": {
+      "main": [
+        [
+          {
+            "node": "High Intent?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "High Intent?": {
+      "main": [
+        [
+          {
+            "node": "Upsert HubSpot Deal",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Slack Hot Lead Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add Nurture Sequence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert HubSpot Deal": {
+      "main": [
+        [
+          {
+            "node": "Write Audit Postgres",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Nurture Sequence": {
+      "main": [
+        [
+          {
+            "node": "Write Audit Postgres",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Audit Postgres": {
+      "main": [
+        [
+          {
+            "node": "Emit Conversion Metric",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Emit Conversion Metric": {
+      "main": [
+        [
+          {
+            "node": "Respond 200 OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Duplicate Skip": {
+      "main": [
+        [
+          {
+            "node": "Respond 200 OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
