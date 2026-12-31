@@ -235,6 +235,7 @@ export function App() {
             onClick={() => setPricingOpen(true)}
           >
             <Sparkles size={13} />
+            <span className="fs-hide-lg">Sprint · </span>
             <span className="tabular">Pro $39</span>
           </button>
         </div>
@@ -312,6 +313,31 @@ export function App() {
 
         {mode === 'action' && <GitHubActionPanel diff={diff} audit={audit} />}
       </main>
+
+      <footer className="fs-statusbar">
+        <div className="fs-statusbar-left">
+          <span>FlowStage (MIT) · 100% browser-local diff &amp; audit</span>
+          <span className="fs-hide-xs">· Independent OSS, not affiliated with n8n GmbH</span>
+        </div>
+        <div className="fs-statusbar-right">
+          <span className="fs-hide-xs" style={{ color: 'var(--ink-secondary)' }}>
+            Need a 48h Fixed-Price Setup / Zero-Downtime Migration Sprint? ($299–$450)
+          </span>
+          <a
+            href="mailto:sunxg5512@gmail.com?subject=FlowStage%2048h%20Fixed-Price%20Setup%20Sprint%20(%24299-%24450)&body=Hi%20Lubai%2C%0D%0A%0D%0AWe%20want%20to%20book%20a%2048h%20FlowStage%20setup%20%2F%20migration%20sprint%20(%24299-%24450).%0D%0A%0D%0A-%20Self-hosted%20n8n%20instances%20%2F%20workflows%3A%0D%0A-%20Target%20window%3A%0D%0A-%20Notes%3A"
+            className="fs-status-cta"
+          >
+            Book 48h Sprint ($299–$450)
+          </a>
+          <button
+            type="button"
+            className="fs-status-link"
+            onClick={() => setPricingOpen(true)}
+          >
+            Deliverables &amp; SLA
+          </button>
+        </div>
+      </footer>
 
       <ImportModal
         open={importOpen}

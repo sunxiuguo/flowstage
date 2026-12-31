@@ -9,9 +9,9 @@
 
 /* Header */
 .fs-header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
   min-height: 54px;
   padding: 8px 16px;
@@ -1162,6 +1162,112 @@
   gap: 7px;
 }
 
+/* 48h Fixed-Price Sprint Card & Status Bar */
+.fs-sprint-card {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--emerald-border);
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.07) 0%, rgba(16, 185, 129, 0.02) 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fs-sprint-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.fs-sprint-deliverables {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+.fs-sprint-deliverables li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.fs-sprint-deliverables strong {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.fs-sprint-deliverables code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-primary);
+}
+
+.fs-statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+  padding: 4px 16px;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  font-size: 12px;
+  color: var(--ink-secondary);
+  flex-shrink: 0;
+  z-index: 15;
+}
+
+.fs-statusbar-left,
+.fs-statusbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.fs-status-cta {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--emerald-border);
+  background: var(--emerald-bg);
+  color: #6ee7b7;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: opacity 140ms ease;
+}
+
+.fs-status-cta:hover {
+  opacity: 0.9;
+}
+
+.fs-status-link {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--ink-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
+.fs-status-link:hover {
+  color: var(--ink-primary);
+}
+
 .fs-show-xs {
   display: none;
 }
@@ -1172,8 +1278,15 @@
 }
 
 /* Responsive */
+@media (max-width: 1260px) {
+  .fs-hide-lg {
+    display: none;
+  }
+}
+
 @media (max-width: 1080px) {
   .fs-header {
+    display: grid;
     grid-template-columns: 1fr;
     gap: 8px;
     padding: 8px 12px;
@@ -1339,6 +1452,21 @@
 
   .fs-show-xs {
     display: inline;
+  }
+
+  .fs-statusbar {
+    padding: 5px 10px;
+    gap: 6px;
+    font-size: 11.5px;
+  }
+
+  .fs-statusbar-left {
+    display: none;
+  }
+
+  .fs-statusbar-right {
+    width: 100%;
+    justify-content: space-between;
   }
 }
 

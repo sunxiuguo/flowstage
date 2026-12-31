@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Check, ExternalLink, Mail, X } from 'lucide-react';
+import { Check, Clock, ExternalLink, Mail, X } from 'lucide-react';
 
 interface PricingModalProps {
   open: boolean;
@@ -158,6 +158,45 @@ export function PricingModal({ open, onClose }: PricingModalProps) {
                 <Mail size={13} /> Contact Agency Sales
               </a>
             </div>
+          </div>
+
+          <div className="fs-sprint-card">
+            <div className="fs-sprint-head">
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <span style={{ fontWeight: 600, fontSize: 14.5, color: 'var(--ink-primary)' }}>
+                    Need a 48h Fixed-Price Setup / Zero-Downtime Migration Sprint? ($299–$450)
+                  </span>
+                  <span className="fs-tag fs-tag-added">
+                    <Clock size={11} /> 48h SLA · Fixed Scope
+                  </span>
+                </div>
+                <div style={{ color: 'var(--ink-secondary)', fontSize: 13, marginTop: 3 }}>
+                  Hands-on self-hosted n8n GitOps setup &amp; staged Staging → Prod cutover with pre-cutover rollback snapshots and zero recurring lock-in.
+                </div>
+              </div>
+              <a
+                href="mailto:sunxg5512@gmail.com?subject=FlowStage%2048h%20Fixed-Price%20Setup%20Sprint%20(%24299-%24450)&body=Hi%20Lubai%2C%0D%0A%0D%0AWe%20want%20to%20book%20a%2048h%20FlowStage%20setup%20%2F%20migration%20sprint%20(%24299-%24450).%0D%0A%0D%0A-%20Self-hosted%20n8n%20instances%20%2F%20workflows%3A%0D%0A-%20Target%20window%3A%0D%0A-%20Notes%3A"
+                className="fs-btn fs-btn-primary"
+                style={{ textDecoration: 'none', flexShrink: 0 }}
+              >
+                <Mail size={13} /> Book 48h Sprint
+              </a>
+            </div>
+            <ul className="fs-sprint-deliverables">
+              <li>
+                <Check size={13} color="#10B981" style={{ flexShrink: 0, marginTop: 2 }} />
+                <span><strong>$299 Single-Instance Sprint (48h SLA):</strong> Repo layout + live <code>flowstage.yml</code> PR gate + pre/post 10-rule static audit &amp; config remediation across up to 15 workflows</span>
+              </li>
+              <li>
+                <Check size={13} color="#10B981" style={{ flexShrink: 0, marginTop: 2 }} />
+                <span><strong>$450 Multi-Env / Agency Sprint (48h SLA):</strong> Everything above plus Staging → Prod credential ID, <code>headerAuth</code> webhook &amp; <code>$env</code> secret remapping + verified n8n API PUT/rollback scripts</span>
+              </li>
+              <li>
+                <Check size={13} color="#10B981" style={{ flexShrink: 0, marginTop: 2 }} />
+                <span><strong>Acceptance &amp; Scope:</strong> Auto-remediable secret/host/credential rules cleared under FlowStage&apos;s 10 static checks; manual AI prompt/shell items documented for owner sign-off; rollback snapshot verified on n8n API</span>
+              </li>
+            </ul>
           </div>
 
           <div

@@ -2,9 +2,11 @@
 
 **Semantic node-graph diff, 10-rule production security gate, and Staging → Production promotion for self-hosted n8n workflows.**
 
-[**Live Browser Workbench →**](https://sunxiuguo.github.io/flowstage/) · [**GitHub Action**](#3-github-action) · [**CLI**](#2-cli) · [**Security Rules**](#10-production--security-redlines)
+[**Live Browser Workbench →**](https://sunxiuguo.github.io/flowstage/) · [**GitHub Action**](#3-github-action) · [**CLI**](#2-cli) · [**Security Rules**](#10-production--security-redlines) · [**48h Setup Sprint**](#need-a-48h-fixed-price-setup--zero-downtime-migration-sprint-299450)
 
 > **Trademark Disclaimer:** FlowStage is an independent open-source project and is not affiliated with or endorsed by n8n GmbH.
+
+![FlowStage Desktop Semantic Graph Diff](docs/assets/flowstage-workbench-diff.png)
 
 ---
 
@@ -20,8 +22,6 @@ FlowStage fixes this for self-hosted teams with a **100% client-side visual work
 - **Line-by-Line Prompt, Code & Parameter Diffs** — Unescapes LangChain AI Agent `systemMessage` / prompts and JavaScript / Python `Code` nodes into clean unified line diffs.
 - **10-Rule Production & Security Redline Gate** — Catches hardcoded API keys (`sk-`, `ghp_`, `AKIA`, `xoxb-`, Bearer tokens), plaintext passwords, unauthenticated public webhooks, `localhost`/`ngrok`/`staging` URLs, command injection in `Execute Command`, missing `errorWorkflow`, and **AI prompt guardrail regressions**.
 - **Staging → Production Promotion Mapper** — Extracts every Credential ID, webhook path, environment host, and literal secret; maps them to production values; re-runs the security gate live; and exports clean `prod.workflow.json` + atomic `curl` deploy & rollback scripts.
-
-![FlowStage Desktop Semantic Graph Diff](docs/screenshots/desktop-diff.png)
 
 ---
 
@@ -43,7 +43,7 @@ FlowStage fixes this for self-hosted teams with a **100% client-side visual work
 
 Map staging Credential IDs, enforce `headerAuth` with bound production credentials on exposed webhooks, replace standalone scalar keys with `={{ $env.* }}`, map non-production hosts to explicit trusted `https://` production URLs, and watch auto-remediable security/config alerts clear while preserving manual AI prompt & shell review gates before exporting.
 
-![FlowStage Staging to Production Promotion Mapper](docs/screenshots/desktop-promote.png)
+![FlowStage Staging to Production Promotion Mapper](docs/assets/flowstage-promote-mapper.png)
 
 ---
 
@@ -149,14 +149,17 @@ npm run build    # Type-check + Vite static build (GitHub Pages compatible) + ze
 
 ---
 
-## Commercial Plans & Support
+## Need a 48h Fixed-Price Setup / Zero-Downtime Migration Sprint? ($299–$450)
 
-FlowStage core (Workbench, CLI, GitHub Action) is **MIT licensed and free forever**.
+FlowStage core (Workbench, CLI, GitHub Action) is **MIT licensed and free forever**. If you want an engineer to set up your self-hosted n8n GitOps pipeline and staged Staging → Production promotion with pre-cutover rollback snapshots, fixed-scope 48h sprints are available:
 
-- **Self-Hosted Pro ($39/mo)** — Automated live n8n API sync, drift detection, encrypted environment credential maps, Slack approval gates, and custom org rules.
-- **Agency ($99/mo)** — Unlimited client n8n instances, reusable blueprint promotion templates, and client handoff security audit reports.
+| Sprint Package | Fixed Price | Deliverables & Acceptance Scope | SLA |
+| :--- | :--- | :--- | :--- |
+| **Single-Instance GitOps & Gate Sprint** | **$299** | Repo workflow structure + live `flowstage.yml` PR diff/security gate + pre/post 10-rule static audit & config remediation across up to 15 workflows (manual AI prompt/shell items documented for owner sign-off) | **48 hours** from repo & export handoff |
+| **Multi-Env / Agency Migration Sprint** | **$450** | Everything in Single-Instance plus Staging → Prod credential ID, `headerAuth` webhook, and `$env` secret remapping + verified `curl` deploy/rollback scripts (validated via n8n API PUT response, node count, active flag, and pre-cutover backup snapshot; excludes custom business-logic E2E testing) | **48 hours** from repo & staging/prod access |
 
-Contact **[sunxg5512@gmail.com](mailto:sunxg5512@gmail.com)** for Pro/Agency licensing and commercial self-hosted deployments.
+- **One-click booking / scope check:** [**Email sunxg5512@gmail.com to book a 48h FlowStage Sprint →**](mailto:sunxg5512@gmail.com?subject=FlowStage%2048h%20Fixed-Price%20Setup%20Sprint%20(%24299-%24450)&body=Hi%20Lubai%2C%0D%0A%0D%0AWe%20want%20to%20book%20a%2048h%20FlowStage%20setup%20%2F%20migration%20sprint%20(%24299-%24450).%0D%0A%0D%0A-%20Self-hosted%20n8n%20instances%20%2F%20workflows%3A%0D%0A-%20Target%20window%3A%0D%0A-%20Notes%3A)
+- Optional ongoing licenses are also available for teams wanting automated live n8n API sync and drift alerts: **Self-Hosted Pro ($39/mo)** and **Agency ($99/mo)**.
 
 *FlowStage is an independent open-source project and is not affiliated with or endorsed by n8n GmbH.*
 

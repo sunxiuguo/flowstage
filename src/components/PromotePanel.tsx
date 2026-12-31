@@ -3,8 +3,10 @@ import {
   AlertTriangle,
   ArrowRight,
   Check,
+  Clock,
   Copy,
   Download,
+  Mail,
   RotateCcw,
   ShieldAlert,
   ShieldCheck,
@@ -928,6 +930,40 @@ export function PromotePanel({
                 {scripts ? (scriptTab === 'deploy' ? scripts.deployBash : scripts.rollbackBash) : ''}
               </pre>
             )}
+          </div>
+        </section>
+
+        {/* 48h Fixed-Price Setup / Migration Sprint */}
+        <section className="fs-panel">
+          <div className="fs-panel-head">
+            <h2 style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <Clock size={14} color="#10B981" /> Need a 48h Fixed-Price Setup / Zero-Downtime Migration Sprint? ($299–$450)
+            </h2>
+            <span className="fs-tag fs-tag-added">48h SLA</span>
+          </div>
+          <div className="fs-panel-body">
+            <div style={{ fontSize: 13, color: 'var(--ink-secondary)', lineHeight: 1.5 }}>
+              Want an engineer to remap Staging → Prod credentials, enforce webhook auth, eliminate hardcoded secrets, and wire <code>flowstage.yml</code> CI gates on your n8n repo?
+            </div>
+            <ul className="fs-sprint-deliverables">
+              <li>
+                <Check size={13} color="#10B981" style={{ flexShrink: 0, marginTop: 2 }} />
+                <span><strong>$299 Single-Instance:</strong> GitOps PR gate + 10-rule audit across up to 15 workflows</span>
+              </li>
+              <li>
+                <Check size={13} color="#10B981" style={{ flexShrink: 0, marginTop: 2 }} />
+                <span><strong>$450 Multi-Env / Agency:</strong> Full Staging → Prod credential &amp; webhook remapping + verified deploy/rollback scripts</span>
+              </li>
+            </ul>
+            <div>
+              <a
+                href="mailto:sunxg5512@gmail.com?subject=FlowStage%2048h%20Fixed-Price%20Setup%20Sprint%20(%24299-%24450)&body=Hi%20Lubai%2C%0D%0A%0D%0AWe%20want%20to%20book%20a%2048h%20FlowStage%20setup%20%2F%20migration%20sprint%20(%24299-%24450).%0D%0A%0D%0A-%20Self-hosted%20n8n%20instances%20%2F%20workflows%3A%0D%0A-%20Target%20window%3A%0D%0A-%20Notes%3A"
+                className="fs-btn fs-btn-primary"
+                style={{ textDecoration: 'none' }}
+              >
+                <Mail size={13} /> Book 48h Sprint (sunxg5512@gmail.com)
+              </a>
+            </div>
           </div>
         </section>
       </div>
